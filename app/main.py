@@ -31,6 +31,9 @@ year_slider = Slider(
     title="Year"
 )
 
+# new slider to choose how many countries to show in bar chart
+topn_slider = Slider(start=3, end=20, value=10, step=1, title="Top N Countries by Population")
+
 # ----- KPI boxes -----
 avg_life_div = Div(text="<b>Avg Life Exp:</b> 0", width=200)
 median_gdp_div = Div(text="<b>Median GDP pc:</b> 0", width=200)
@@ -39,6 +42,7 @@ total_pop_div = Div(text="<b>Total Pop:</b> 0", width=200)
 # ----- data sources -----
 source = ColumnDataSource(data=dict(year=[], lifeExp=[]))
 scatter_source = ColumnDataSource(data=dict(gdpPercap=[], lifeExp=[], country=[]))
+bar_source = ColumnDataSource(data=dict(country=[], pop=[]))
 
 # ----- line chart -----
 plot = figure(height=350, width=700, title="Life Expectancy Over Time")
@@ -51,6 +55,13 @@ scatter = figure(height=350, width=700, title="GDP per Capita vs Life Expectancy
 scatter.circle("gdpPercap", "lifeExp", source=scatter_source, size=8, alpha=0.6)
 scatter.xaxis.axis_label = "GDP per Capita"
 scatter.yaxis.axis_label = "Life Expectancy"
+
+# ----- bar chart -----
+bar = figure(height=400, width=700, title="Top N Countries by Population",
+             y_range=[])
+bar.hbar(y="country", right="pop", height=0.5, source=bar_source)
+bar.xaxis.axis_label = "Population"
+bar.yaxis.axis_label = "Country"
 
 # ----- update functions -----
 def update_kpis(data):
@@ -79,6 +90,20 @@ def update_scatter():
         country=year_data["country"]
     )
     update_kpis(year_data)
+    update_bar(year_data)
+
+def update_bar(year_data):
+    if len(year_data) == 0:
+        bar_source.data = dict(country=[], pop=[])
+        bar.y_range.factors = []
+        return
+    topn = topn_slider.value
+    top_countries = year_data.nlargest(topn, "pop")[["country", "pop"]]
+    bar_source.data = dict(
+        country=list(reversed(top_countries["country"])),
+        pop=list(reversed(top_countries["pop"]))
+    )
+    bar.y_range.factors = list(reversed(top_countries["country"]))
 
 def update_data():
     data = df.copy()
@@ -97,6 +122,7 @@ def on_change(attr, old, new):
 continent_select.on_change("value", on_change)
 country_select.on_change("value", on_change)
 year_slider.on_change("value", on_change)
+topn_slider.on_change("value", on_change)
 
 # initial draw
 update_data()
@@ -108,7 +134,9 @@ layout = column(
     row(continent_select, country_select, year_slider),
     kpi_row,
     plot,
-    scatter
+    scatter,
+    topn_slider,
+    bar
 )
 
 curdoc().add_root(layout)
