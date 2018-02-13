@@ -1,0 +1,7 @@
+1.python -m venv venv
+2. venv\Scripts\activate     (Windows)
+   source venv/bin/activate  (Mac/Linux)
+3. pip install -r requirements.txt
+4. python -m bokeh serve --show app1
+
+Please note its always a best practice to use virtual environment 
