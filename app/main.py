@@ -5,7 +5,7 @@ from bokeh.plotting import figure
 from data.load_data import get_gapminder
 import pandas as pd
 
-# load data
+# ----- data -----
 df = get_gapminder()
 
 # ----- widgets -----
@@ -31,6 +31,11 @@ year_slider = Slider(
     title="Year"
 )
 
+# ----- KPI boxes -----
+avg_life_div = Div(text="<b>Avg Life Exp:</b> 0", width=200)
+median_gdp_div = Div(text="<b>Median GDP pc:</b> 0", width=200)
+total_pop_div = Div(text="<b>Total Pop:</b> 0", width=200)
+
 # ----- data sources -----
 source = ColumnDataSource(data=dict(year=[], lifeExp=[]))
 scatter_source = ColumnDataSource(data=dict(gdpPercap=[], lifeExp=[], country=[]))
@@ -48,6 +53,19 @@ scatter.xaxis.axis_label = "GDP per Capita"
 scatter.yaxis.axis_label = "Life Expectancy"
 
 # ----- update functions -----
+def update_kpis(data):
+    if len(data) == 0:
+        avg_life_div.text = "<b>Avg Life Exp:</b> –"
+        median_gdp_div.text = "<b>Median GDP pc:</b> –"
+        total_pop_div.text = "<b>Total Pop:</b> –"
+        return
+    avg_life = data["lifeExp"].mean()
+    med_gdp = data["gdpPercap"].median()
+    total_pop = data["pop"].sum()
+    avg_life_div.text = f"<b>Avg Life Exp:</b> {avg_life:,.1f}"
+    median_gdp_div.text = f"<b>Median GDP pc:</b> {med_gdp:,.0f}"
+    total_pop_div.text = f"<b>Total Pop:</b> {total_pop/1e6:,.1f} M"
+
 def update_scatter():
     data = df.copy()
     if continent_select.value != "All":
@@ -60,6 +78,7 @@ def update_scatter():
         lifeExp=year_data["lifeExp"],
         country=year_data["country"]
     )
+    update_kpis(year_data)
 
 def update_data():
     data = df.copy()
@@ -83,9 +102,11 @@ year_slider.on_change("value", on_change)
 update_data()
 
 # ----- layout -----
+kpi_row = row(avg_life_div, median_gdp_div, total_pop_div)
 layout = column(
     title,
     row(continent_select, country_select, year_slider),
+    kpi_row,
     plot,
     scatter
 )
