@@ -1,5 +1,5 @@
 from bokeh.io import curdoc
-from bokeh.layouts import column, row
+from bokeh.layouts import column, row, Spacer
 from bokeh.models import Div, Select, Slider, ColumnDataSource
 from bokeh.plotting import figure
 from data.load_data import get_gapminder
@@ -9,7 +9,7 @@ import pandas as pd
 df = get_gapminder()
 
 # ----- widgets -----
-title = Div(text="<h1>Gapminder Dashboard</h1>")
+title = Div(text="<h1 style='text-align:center;'>Gapminder Dashboard</h1>")
 
 continent_select = Select(
     title="Continent:",
@@ -31,13 +31,12 @@ year_slider = Slider(
     title="Year"
 )
 
-# new slider to choose how many countries to show in bar chart
 topn_slider = Slider(start=3, end=20, value=10, step=1, title="Top N Countries by Population")
 
 # ----- KPI boxes -----
-avg_life_div = Div(text="<b>Avg Life Exp:</b> 0", width=200)
-median_gdp_div = Div(text="<b>Median GDP pc:</b> 0", width=200)
-total_pop_div = Div(text="<b>Total Pop:</b> 0", width=200)
+avg_life_div = Div(text="<b>Avg Life Exp:</b> 0", width=250, style={'font-size': '14px'})
+median_gdp_div = Div(text="<b>Median GDP pc:</b> 0", width=250, style={'font-size': '14px'})
+total_pop_div = Div(text="<b>Total Pop:</b> 0", width=250, style={'font-size': '14px'})
 
 # ----- data sources -----
 source = ColumnDataSource(data=dict(year=[], lifeExp=[]))
@@ -46,20 +45,19 @@ bar_source = ColumnDataSource(data=dict(country=[], pop=[]))
 
 # ----- line chart -----
 plot = figure(height=350, width=700, title="Life Expectancy Over Time")
-plot.line("year", "lifeExp", source=source, line_width=2)
+plot.line("year", "lifeExp", source=source, line_width=2, color="#0072B2")
 plot.xaxis.axis_label = "Year"
 plot.yaxis.axis_label = "Average Life Expectancy"
 
 # ----- scatter chart -----
 scatter = figure(height=350, width=700, title="GDP per Capita vs Life Expectancy")
-scatter.circle("gdpPercap", "lifeExp", source=scatter_source, size=8, alpha=0.6)
+scatter.circle("gdpPercap", "lifeExp", source=scatter_source, size=8, alpha=0.6, color="#D55E00")
 scatter.xaxis.axis_label = "GDP per Capita"
 scatter.yaxis.axis_label = "Life Expectancy"
 
 # ----- bar chart -----
-bar = figure(height=400, width=700, title="Top N Countries by Population",
-             y_range=[])
-bar.hbar(y="country", right="pop", height=0.5, source=bar_source)
+bar = figure(height=400, width=700, title="Top N Countries by Population", y_range=[])
+bar.hbar(y="country", right="pop", height=0.5, source=bar_source, color="#009E73")
 bar.xaxis.axis_label = "Population"
 bar.yaxis.axis_label = "Country"
 
@@ -128,10 +126,11 @@ topn_slider.on_change("value", on_change)
 update_data()
 
 # ----- layout -----
-kpi_row = row(avg_life_div, median_gdp_div, total_pop_div)
+kpi_row = row(avg_life_div, median_gdp_div, total_pop_div, Spacer(width=50))
+filters_row = row(continent_select, country_select, year_slider)
 layout = column(
     title,
-    row(continent_select, country_select, year_slider),
+    filters_row,
     kpi_row,
     plot,
     scatter,
