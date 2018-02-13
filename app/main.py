@@ -10,6 +10,10 @@ df = get_gapminder()
 
 # ----- widgets -----
 title = Div(text="<h1 style='text-align:center;'>Gapminder Dashboard</h1>")
+info_box = Div(
+    text="<p style='text-align:center;color:gray;'>Use filters below to explore global trends in life expectancy, GDP, and population (1952–2007).</p>",
+    width=800,
+)
 
 continent_select = Select(
     title="Continent:",
@@ -130,12 +134,14 @@ kpi_row = row(avg_life_div, median_gdp_div, total_pop_div, Spacer(width=50))
 filters_row = row(continent_select, country_select, year_slider)
 layout = column(
     title,
+    info_box,
     filters_row,
     kpi_row,
     plot,
     scatter,
     topn_slider,
-    bar
+    bar,
+    Spacer(height=20)
 )
 
 curdoc().add_root(layout)
