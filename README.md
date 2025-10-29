@@ -11,7 +11,7 @@ Official site: [https://www.gapminder.org](https://www.gapminder.org)
 ## How to Run
 
 1. Clone this repository  
-   `git clone <repository-url>`
+   `git clone https://github.com/victorjohnsonk/gapminder-dashboard.git`
 
 2. Navigate into the project folder  
    `cd <project-folder>`
